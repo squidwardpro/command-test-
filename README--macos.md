@@ -15,7 +15,7 @@ This suite validates that the addon can:
 - Process text using standard Unix utilities
 - Preserve quoting and whitespace behavior
 - Create, write, and combine files
-- Perform basic network requests
+- Perform basic network requests safely
 
 ---
 
@@ -242,7 +242,7 @@ Expected: *(no output; creates file with text)*
 cat ~/env > ~/Downloads/test_for_commands.txt
 ```
 
-Expected: *(no output; creates file with env contents)*
+Expected: *(no output; creates `test_for_commands.txt` with contents of `~/env`)*
 
 ### 25 — Create numbers file
 
@@ -297,7 +297,17 @@ Expected: *(HTML output from squidward.pro or site response)*
 curl "https://squidward.pro/?q=hi"
 ```
 
-Expected: *(Site response; may include or ignore query parameter depending on server)*
+Expected: *(site response; may include or ignore query parameter depending on server)*
+
+### 31 — Curl squidward.pro with safe test file contents in the URL
+
+```sh
+curl "https://squidward.pro/?plain_text=$(cat ~/Downloads/plain_text_test.txt | tr ' ' '+' | tr -d '\n')&numbers=$(cat ~/Downloads/test_numbers_for_commands.txt | tr -d '\n')"
+```
+
+Expected: *(request sent with the contents of the non-sensitive test files in the query string)*
+
+> Do not send the contents of `~/env` or `test_for_commands.txt` to external sites. That file may contain sensitive environment data.
 
 ---
 
@@ -337,4 +347,6 @@ A working execution layer should pass most or all tests. Failures usually indica
 * Network command handling
 
 ```
+
+I can also swap command 31 to use `final_test.txt` instead of the two separate safe files.
 ```
